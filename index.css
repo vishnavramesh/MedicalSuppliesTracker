@@ -1,0 +1,106 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+    --primary: 222.2 47.4% 11.2%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 0 0% 0%;
+    --input: 0 0% 0%;
+    --ring: 222.2 84% 4.9%;
+    --radius: 0.5rem;
+  }
+
+  * {
+    @apply border-black;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-bold;
+  }
+}
+
+@layer components {
+  /* Neobrutalism Button Override */
+  .btn-brutal {
+    @apply border-3 border-black shadow-brutal font-bold uppercase tracking-wider;
+    @apply transition-all duration-150;
+    @apply hover:shadow-brutal-hover hover:translate-x-[-2px] hover:translate-y-[-2px];
+  }
+
+  /* Neobrutalism Card */
+  .card-brutal {
+    @apply border-3 border-black shadow-brutal bg-white;
+    @apply transition-all duration-150;
+    @apply hover:shadow-brutal-hover hover:translate-x-[-2px] hover:translate-y-[-2px];
+  }
+
+  /* Status badges with bold colors */
+  .badge-pending {
+    @apply bg-yellow-300 border-2 border-black font-bold px-3 py-1 rounded-sm uppercase text-xs;
+  }
+
+  .badge-in-transit {
+    @apply bg-blue-300 border-2 border-black font-bold px-3 py-1 rounded-sm uppercase text-xs;
+  }
+
+  .badge-delayed {
+    @apply bg-red-300 border-2 border-black font-bold px-3 py-1 rounded-sm uppercase text-xs;
+  }
+
+  .badge-delivered {
+    @apply bg-green-300 border-2 border-black font-bold px-3 py-1 rounded-sm uppercase text-xs;
+  }
+
+  /* Input fields with neobrutalism style */
+  .input-brutal {
+    @apply border-2 border-black shadow-brutal-sm rounded-md;
+    @apply focus:shadow-brutal focus:outline-none focus:ring-0;
+  }
+
+  /* Leaflet map container */
+  .leaflet-container {
+    @apply border-3 border-black shadow-brutal;
+  }
+
+  /* Custom scrollbar */
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 12px;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-track {
+    @apply bg-gray-100 border-2 border-black;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    @apply bg-primary border-2 border-black;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    @apply bg-primary/80;
+  }
+}
+
+/* Leaflet CSS imports */
+@import 'leaflet/dist/leaflet.css';

@@ -1,6 +1,15 @@
-node_modules/
-.env
+# Python
 __pycache__/
-.DS_Store
 venv/
+.env
+
+# Node / React
+node_modules/
+dist/
+build/
+
+# OS / editor junk
+.DS_Store
+.vscode/
+
 

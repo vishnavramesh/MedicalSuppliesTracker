@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Supplies Tracker - U-M Repurposed Supplies</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="main-header">
+            <div class="header-content">
+                <h1 class="site-title">Blueprints for Pangea Tracker Demo</h1>
+                <p class="site-subtitle">Developed by Vishnav Ramesh</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 2rem;">
+                <div class="header-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">Active Shipments</span>
+                        <span class="stat-value" id="active-shipments">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Ready to Ship</span>
+                        <span class="stat-value" id="ready-items">0</span>
+                    </div>
+                </div>
+                <div>
+                    <span id="user-status" style="margin-right: 1rem; color: var(--text-secondary); font-size: 0.85rem;"></span>
+                    <button class="btn-secondary" id="login-btn" style="padding: 0.5rem 1rem;">Login</button>
+                    <button class="btn-secondary" id="logout-btn" style="padding: 0.5rem 1rem; display: none;">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar" id="sidebar">
+                <div class="sidebar-header">
+                    <button class="btn-secondary" id="expand-sidebar-btn" title="Expand/Collapse Sidebar">
+                        <span id="expand-icon">◀</span>
+                    </button>
+                </div>
+                <div class="tab-switcher">
+                    <button class="tab-btn active" data-tab="map">MAP</button>
+                    <button class="tab-btn" data-tab="inventory">INVENTORY</button>
+                    <button class="tab-btn" data-tab="packages">TRACKING</button>
+                    <button class="tab-btn" data-tab="shipments">SHIPMENTS</button>
+                    <button class="tab-btn" data-tab="estimator">SHIPMENT ESTIMATOR</button>
+                </div>
+
+                <!-- Map View Controls -->
+                <div class="tab-content active" id="map-tab">
+                    <div class="section-header">
+                        <h2>Shipment Map</h2>
+                        <button class="btn-secondary" id="refresh-map">Refresh</button>
+                    </div>
+                    <div class="shipment-list" id="shipment-list">
+                        <!-- Shipments will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Inventory View -->
+                <div class="tab-content" id="inventory-tab">
+                    <div class="section-header">
+                        <h2>Inventory</h2>
+                        <button class="btn-primary" id="add-item-btn">+ Add Item</button>
+                    </div>
+                    <div class="filter-controls">
+                        <select id="location-filter">
+                            <option value="">All Locations</option>
+                        </select>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="ready-filter">
+                            Ready to Ship Only
+                        </label>
+                    </div>
+                    <div class="inventory-list" id="inventory-list">
+                        <!-- Inventory items will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Tracking View -->
+                <div class="tab-content" id="packages-tab">
+                    <div class="section-header">
+                        <h2>Package Tracking</h2>
+                        <button class="btn-primary" id="create-package-btn">+ New Shipment</button>
+                    </div>
+                    <div class="tracking-search">
+                        <input type="text" id="tracking-input" placeholder="Enter tracking number">
+                        <button class="btn-secondary" id="track-btn">Track</button>
+                    </div>
+                    <div class="packages-list" id="packages-list">
+                        <!-- Packages will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Shipments View -->
+                <div class="tab-content" id="shipments-tab">
+                    <div class="section-header">
+                        <h2>Shipment Details</h2>
+                    </div>
+                    <div class="shipments-table-container">
+                        <table class="shipments-table" id="shipments-table">
+                            <thead>
+                                <tr>
+                                    <th>Tracking #</th>
+                                    <th>Destination</th>
+                                    <th>Status</th>
+                                    <th>Quantities</th>
+                                    <th>Marked By</th>
+                                    <th>Comments</th>
+                                </tr>
+                            </thead>
+                            <tbody id="shipments-tbody">
+                                <!-- Shipments will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Shipment Estimator View -->
+                <div class="tab-content" id="estimator-tab">
+                    <div class="section-header">
+                        <h2>Shipment Estimator</h2>
+                        <button class="btn-primary" id="estimate-shipment-btn">Get Estimates</button>
+                    </div>
+                    <div class="estimator-form">
+                        <div class="form-group">
+                            <label>Origin</label>
+                            <input type="text" id="estimate-origin" list="estimate-origin-locations" autocomplete="off" placeholder="Type to search locations...">
+                            <datalist id="estimate-origin-locations"></datalist>
+                        </div>
+                        <div class="form-group">
+                            <label>Destination</label>
+                            <input type="text" id="estimate-destination" list="estimate-destination-locations" autocomplete="off" placeholder="Type to search locations...">
+                            <datalist id="estimate-destination-locations"></datalist>
+                        </div>
+                        <div class="form-group">
+                            <label>Budget ($)</label>
+                            <input type="number" id="estimate-budget" min="0" step="0.01" placeholder="Enter budget">
+                        </div>
+                        <div class="form-group">
+                            <label>Shipping Date</label>
+                            <input type="date" id="estimate-ship-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Arrival Date</label>
+                            <input type="date" id="estimate-arrival-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Priority</label>
+                            <select id="estimate-priority">
+                                <option value="balanced">Balanced</option>
+                                <option value="cost">Cost</option>
+                                <option value="speed">Speed</option>
+                                <option value="reliability">Reliability</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Materials to Ship</label>
+                            <div style="margin-bottom: 0.5rem; font-size: 0.75rem; color: var(--text-muted);">
+                                <strong>Column Labels:</strong> Material Name | Quantity | Expiration Date | Weight per Unit (kg)
+                            </div>
+                            <div id="estimate-items-list">
+                                <!-- Items will be added here -->
+                            </div>
+                            <button type="button" class="btn-secondary" id="add-estimate-item-btn" style="margin-top: 0.5rem;">+ Add Material</button>
+                        </div>
+                    </div>
+                    <div id="estimate-results" style="display: none; margin-top: 2rem;">
+                        <h3>Shipping Options</h3>
+                        <div id="estimate-options-list"></div>
+                        <div id="estimate-budget-analysis" style="margin-top: 1rem;"></div>
+                        <div id="estimate-suggestions" style="margin-top: 1rem;"></div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Map Container -->
+            <main class="map-container">
+                <div id="map"></div>
+                <div class="map-legend">
+                    <div class="legend-item">
+                        <span class="legend-icon origin"></span>
+                        <span>Origin</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-icon destination"></span>
+                        <span>Destination</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-icon in-transit"></span>
+                        <span>In Transit</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-icon delayed"></span>
+                        <span>Delayed</span>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Login (Optional)</h2>
+            <p style="margin-bottom: 1rem; font-size: 0.85rem; color: var(--text-muted);">
+                Login is optional. You can use the site without authentication, but login is required to add comments.
+            </p>
+            <form id="login-form">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="login-username" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="login-password" required>
+                </div>
+                <button type="submit" class="btn-primary">Login</button>
+            </form>
+            <p style="margin-top: 1rem; font-size: 0.85rem; color: var(--text-muted);">
+                Demo credentials: admin/admin123 or user1/user123
+            </p>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="add-item-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Add Inventory Item</h2>
+            <form id="add-item-form">
+                <div class="form-group">
+                    <label>Item Name</label>
+                    <input type="text" id="item-name" required>
+                </div>
+                <div class="form-group">
+                    <label>Item Type</label>
+                    <select id="item-type" required>
+                        <option value="equipment">Equipment</option>
+                        <option value="supplies">Supplies</option>
+                        <option value="devices">Devices</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Quantity</label>
+                    <input type="number" id="item-quantity" value="1" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label>Location</label>
+                    <select id="item-location" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Description (Optional)</label>
+                    <textarea id="item-description"></textarea>
+                </div>
+                <button type="submit" class="btn-primary">Add Item</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="create-package-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Create New Shipment</h2>
+            <form id="create-package-form">
+                <div class="form-group">
+                    <label>Origin</label>
+                    <input type="text" id="package-origin" list="origin-locations" autocomplete="off" placeholder="Type to search locations..." required>
+                    <datalist id="origin-locations"></datalist>
+                </div>
+                <div class="form-group">
+                    <label>Destination</label>
+                    <input type="text" id="package-destination" list="destination-locations" autocomplete="off" placeholder="Type to search locations..." required>
+                    <datalist id="destination-locations"></datalist>
+                </div>
+                <div class="form-group">
+                    <label>Select Items to Ship</label>
+                    <div id="package-items-list">
+                        <!-- Items will be populated here -->
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Item Quantities (JSON format)</label>
+                    <textarea id="package-item-quantities" placeholder='{"Surgical Masks": 100, "Gloves": 500}'></textarea>
+                    <small style="color: var(--text-muted); font-size: 0.75rem;">Enter quantities as JSON: {"Item Name": quantity}</small>
+                </div>
+                <button type="submit" class="btn-primary">Create Shipment</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Comment Modal -->
+    <div id="comment-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Add Comment</h2>
+            <form id="comment-form">
+                <input type="hidden" id="comment-package-id">
+                <div class="form-group">
+                    <label>Comment</label>
+                    <textarea id="comment-text" required placeholder="Enter your comment..."></textarea>
+                </div>
+                <button type="submit" class="btn-primary">Add Comment</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
